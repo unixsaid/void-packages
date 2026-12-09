@@ -1,7 +1,7 @@
-From ac0b983fef16eb904b77d6b5e98bd61f5cf719f5 Mon Sep 17 00:00:00 2001
-From: nate zhou <gnuunixchad@outlook.com>
-Date: Sat, 28 Feb 2026 23:28:08 +0800
-Subject: [PATCH] Patch: genericgaps-0.8.patch
+From 43471a34d234aa0f01b2203276a7a451ecf5df02 Mon Sep 17 00:00:00 2001
+From: unixsaid <itsunixsaid@pm.me>
+Date: Wed, 9 Dec 2026 22:18:31 +0800
+Subject: [PATCH] feat: add genericgaps
 
 ---
  config.def.h |  23 ++++++
@@ -9,7 +9,7 @@ Subject: [PATCH] Patch: genericgaps-0.8.patch
  2 files changed, 220 insertions(+), 1 deletion(-)
 
 diff --git a/config.def.h b/config.def.h
-index 8a6eda0..4adc866 100644
+index 13c5322..6992b5a 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -6,7 +6,14 @@
@@ -24,9 +24,9 @@ index 8a6eda0..4adc866 100644
 +static const unsigned int gappiv           = 10; /* vert inner gap between windows */
 +static const unsigned int gappoh           = 10; /* horiz outer gap between windows and screen edge */
 +static const unsigned int gappov           = 10; /* vert outer gap between windows and screen edge */
+ static const unsigned int snap             = 32; /* snap pixel */
  static const float rootcolor[]             = COLOR(0x222222ff);
  static const float bordercolor[]           = COLOR(0x444444ff);
- static const float focuscolor[]            = COLOR(0x005577ff);
 @@ -129,6 +136,22 @@ static const Key keys[] = {
  	{ MODKEY,                    XKB_KEY_d,           incnmaster,       {.i = -1} },
  	{ MODKEY,                    XKB_KEY_h,           setmfact,         {.f = -0.05f} },
@@ -51,10 +51,10 @@ index 8a6eda0..4adc866 100644
  	{ MODKEY,                    XKB_KEY_Tab,         view,             {0} },
  	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_c,           killclient,       {0} },
 diff --git a/dwl.c b/dwl.c
-index 44f3ad9..a3164cb 100644
+index 4cfd0fd..15aad0d 100644
 --- a/dwl.c
 +++ b/dwl.c
-@@ -197,6 +197,11 @@ struct Monitor {
+@@ -217,6 +217,11 @@ struct Monitor {
  	struct wlr_box w; /* window area, layout-relative */
  	struct wl_list layers[4]; /* LayerSurface.link */
  	const Layout *lt[2];
@@ -66,7 +66,7 @@ index 44f3ad9..a3164cb 100644
  	unsigned int seltags;
  	unsigned int sellt;
  	uint32_t tagset[2];
-@@ -243,6 +248,7 @@ typedef struct {
+@@ -263,6 +268,7 @@ typedef struct {
  static void applybounds(Client *c, struct wlr_box *bbox);
  static void applyrules(Client *c);
  static void arrange(Monitor *m);
@@ -74,7 +74,7 @@ index 44f3ad9..a3164cb 100644
  static void arrangelayer(Monitor *m, struct wl_list *list,
  		struct wlr_box *usable_area, int exclusive);
  static void arrangelayers(Monitor *m);
-@@ -271,6 +277,7 @@ static void createpopup(struct wl_listener *listener, void *data);
+@@ -292,6 +298,7 @@ static void createpopup(struct wl_listener *listener, void *data);
  static void cursorconstrain(struct wlr_pointer_constraint_v1 *constraint);
  static void cursorframe(struct wl_listener *listener, void *data);
  static void cursorwarptohint(void);
@@ -82,7 +82,7 @@ index 44f3ad9..a3164cb 100644
  static void destroydecoration(struct wl_listener *listener, void *data);
  static void destroydragicon(struct wl_listener *listener, void *data);
  static void destroyidleinhibitor(struct wl_listener *listener, void *data);
-@@ -290,6 +297,13 @@ static void fullscreennotify(struct wl_listener *listener, void *data);
+@@ -311,6 +318,13 @@ static void fullscreennotify(struct wl_listener *listener, void *data);
  static void gpureset(struct wl_listener *listener, void *data);
  static void handlesig(int signo);
  static void incnmaster(const Arg *arg);
@@ -94,17 +94,17 @@ index 44f3ad9..a3164cb 100644
 +static void incohgaps(const Arg *arg);
 +static void incovgaps(const Arg *arg);
  static void inputdevice(struct wl_listener *listener, void *data);
- static int keybinding(uint32_t mods, xkb_keysym_t sym);
+ static const Key *keybinding(uint32_t mods, xkb_keysym_t sym);
  static void keypress(struct wl_listener *listener, void *data);
-@@ -310,6 +324,7 @@ static void outputmgrapplyortest(struct wlr_output_configuration_v1 *config, int
+@@ -331,6 +345,7 @@ static void outputmgrapplyortest(struct wlr_output_configuration_v1 *config, int
  static void outputmgrtest(struct wl_listener *listener, void *data);
- static void pointerfocus(Client *c, struct wlr_surface *surface,
+ static void pointerfocus(Client *c, LayerSurface* l, struct wlr_surface *surface,
  		double sx, double sy, uint32_t time);
 +static void preparegaps(Monitor *m);
  static void printstatus(void);
  static void powermgrsetmode(struct wl_listener *listener, void *data);
  static void quit(const Arg *arg);
-@@ -323,6 +338,7 @@ static void setcursor(struct wl_listener *listener, void *data);
+@@ -344,6 +359,7 @@ static void setcursor(struct wl_listener *listener, void *data);
  static void setcursorshape(struct wl_listener *listener, void *data);
  static void setfloating(Client *c, int floating);
  static void setfullscreen(Client *c, int fullscreen);
@@ -112,7 +112,7 @@ index 44f3ad9..a3164cb 100644
  static void setlayout(const Arg *arg);
  static void setmfact(const Arg *arg);
  static void setmon(Client *c, Monitor *m, uint32_t newtags);
-@@ -336,6 +352,7 @@ static void tagmon(const Arg *arg);
+@@ -357,6 +373,7 @@ static void tagmon(const Arg *arg);
  static void tile(Monitor *m);
  static void togglefloating(const Arg *arg);
  static void togglefullscreen(const Arg *arg);
@@ -120,15 +120,15 @@ index 44f3ad9..a3164cb 100644
  static void toggletag(const Arg *arg);
  static void toggleview(const Arg *arg);
  static void unlocksession(struct wl_listener *listener, void *data);
-@@ -435,6 +452,7 @@ static struct wl_listener request_set_cursor_shape = {.notify = setcursorshape};
- static struct wl_listener request_start_drag = {.notify = requeststartdrag};
+@@ -461,6 +478,7 @@ static struct wl_listener request_start_drag = {.notify = requeststartdrag};
  static struct wl_listener start_drag = {.notify = startdrag};
  static struct wl_listener new_session_lock = {.notify = locksession};
+ static struct wl_listener new_foreign_toplevel_capture_request = {.notify = capturerequest};
 +static int resizelock = 0;   /* do not actually resize during arrange */
  
  #ifdef XWAYLAND
  static void activatex11(struct wl_listener *listener, void *data);
-@@ -537,12 +555,52 @@ arrange(Monitor *m)
+@@ -581,12 +599,52 @@ arrange(Monitor *m)
  								: c->scene->node.parent);
  	}
  
@@ -182,7 +182,7 @@ index 44f3ad9..a3164cb 100644
  void
  arrangelayer(Monitor *m, struct wl_list *list, struct wlr_box *usable_area, int exclusive)
  {
-@@ -1055,6 +1113,12 @@ createmon(struct wl_listener *listener, void *data)
+@@ -1153,6 +1211,12 @@ createmon(struct wl_listener *listener, void *data)
  	for (i = 0; i < LENGTH(m->layers); i++)
  		wl_list_init(&m->layers[i]);
  
@@ -195,7 +195,7 @@ index 44f3ad9..a3164cb 100644
  	wlr_output_state_init(&state);
  	/* Initialize monitor state using configured rules */
  	m->tagset[0] = m->tagset[1] = 1;
-@@ -1237,6 +1301,12 @@ cursorwarptohint(void)
+@@ -1335,6 +1399,12 @@ cursorwarptohint(void)
  	}
  }
  
@@ -208,7 +208,7 @@ index 44f3ad9..a3164cb 100644
  void
  destroydecoration(struct wl_listener *listener, void *data)
  {
-@@ -1575,6 +1645,83 @@ incnmaster(const Arg *arg)
+@@ -1688,6 +1758,83 @@ incnmaster(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -292,7 +292,7 @@ index 44f3ad9..a3164cb 100644
  void
  inputdevice(struct wl_listener *listener, void *data)
  {
-@@ -2085,6 +2232,31 @@ pointerfocus(Client *c, struct wlr_surface *surface, double sx, double sy,
+@@ -2253,6 +2400,31 @@ pointerfocus(Client *c, LayerSurface *l, struct wlr_surface *surface, double sx,
  	wlr_seat_pointer_notify_motion(seat, time, sx, sy);
  }
  
@@ -324,7 +324,7 @@ index 44f3ad9..a3164cb 100644
  void
  printstatus(void)
  {
-@@ -2208,6 +2380,11 @@ resize(Client *c, struct wlr_box geo, int interact)
+@@ -2367,6 +2539,11 @@ resize(Client *c, struct wlr_box geo, int interact)
  	struct wlr_box *bbox;
  	struct wlr_box clip;
  
@@ -336,7 +336,7 @@ index 44f3ad9..a3164cb 100644
  	if (!c->mon || !client_surface(c)->mapped)
  		return;
  
-@@ -2368,6 +2545,16 @@ setfullscreen(Client *c, int fullscreen)
+@@ -2525,6 +2702,16 @@ setfullscreen(Client *c, int fullscreen)
  	printstatus();
  }
  
@@ -353,7 +353,7 @@ index 44f3ad9..a3164cb 100644
  void
  setlayout(const Arg *arg)
  {
-@@ -2760,6 +2947,15 @@ togglefullscreen(const Arg *arg)
+@@ -2930,6 +3117,15 @@ togglefullscreen(const Arg *arg)
  		setfullscreen(sel, !sel->isfullscreen);
  }
  
@@ -370,5 +370,5 @@ index 44f3ad9..a3164cb 100644
  toggletag(const Arg *arg)
  {
 -- 
-2.53.0
+2.56.1
 

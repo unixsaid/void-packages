@@ -1,17 +1,17 @@
 # Template file for 'dwl'
 pkgname=dwl
-version=0.8
-revision=7
+version=0.9
+revision=1
 hostmakedepends="pkg-config wayland-protocols"
 build_style="gnu-makefile"
-makedepends="libinput-devel wayland-devel wlroots0.19-devel libxkbcommon-devel"
+makedepends="libinput-devel wayland-devel wlroots0.20-devel libxkbcommon-devel"
 depends="libinput wayland libxkbcommon"
 short_desc="dwm for Wayland"
 maintainer="unixsaid <itsunixsaid@pm.me>"
 license="GPL-3.0-or-later AND MIT AND CC0-1.0"
 homepage="https://codeberg.org/dwl/dwl"
 distfiles="https://codeberg.org/dwl/dwl/archive/v${version}.tar.gz"
-checksum=3080087e7f613bf6a350934231fd9ed478d04cd2a2f30da8a96cdf2066f59412
+checksum=635c1c352c32f2e69d7acf95053ed6178e8614b51485f221bae78255b0bf3e3d
 
 do_configure() {
 	cp ${FILESDIR}/config.h ${wrksrc}/
