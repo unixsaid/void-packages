@@ -1,0 +1,91 @@
+From b104de34eec3841d4f54299602a28a49259374bf Mon Sep 17 00:00:00 2001
+From: unixsaid <itsunixsaid@pm.me>
+Date: Thu, 10 Dec 2026 18:21:59 +0800
+Subject: [PATCH] feat: add rotatetags
+
+---
+ config.def.h | 13 ++++++++++++-
+ dwl.c        | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+), 1 deletion(-)
+
+diff --git a/config.def.h b/config.def.h
+index 6992b5a..4005f32 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -22,6 +22,13 @@ static const float urgentcolor[]           = COLOR(0xff0000ff);
+ /* This conforms to the xdg-protocol. Set the alpha to zero to restore the old behavior */
+ static const float fullscreen_bg[]         = {0.0f, 0.0f, 0.0f, 1.0f}; /* You can also use glsl colors */
+ 
++enum {
++    VIEW_L = -1,
++    VIEW_R = 1,
++    SHIFT_L = -2,
++    SHIFT_R = 2,
++} RotateTags;
++
+ /* tagging - TAGCOUNT must be no greater than 31 */
+ #define TAGCOUNT (9)
+ 
+@@ -133,7 +140,11 @@ static const Key keys[] = {
+ 	{ MODKEY,                    XKB_KEY_j,           focusstack,       {.i = +1} },
+ 	{ MODKEY,                    XKB_KEY_k,           focusstack,       {.i = -1} },
+ 	{ MODKEY,                    XKB_KEY_i,           incnmaster,       {.i = +1} },
+-	{ MODKEY,                    XKB_KEY_d,           incnmaster,       {.i = -1} },
++	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_i,           incnmaster,       {.i = -1} },
++	{ MODKEY,                    XKB_KEY_a,           rotatetags,       {.i = VIEW_L} },
++	{ MODKEY,                    XKB_KEY_d,           rotatetags,       {.i = VIEW_R} },
++	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_a,           rotatetags,       {.i = SHIFT_L} },
++	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_d,           rotatetags,       {.i = SHIFT_R} },
+ 	{ MODKEY,                    XKB_KEY_h,           setmfact,         {.f = -0.05f} },
+ 	{ MODKEY,                    XKB_KEY_l,           setmfact,         {.f = +0.05f} },
+ 	{ MODKEY|WLR_MODIFIER_LOGO,  XKB_KEY_h,           incgaps,          {.i = +1 } },
+diff --git a/dwl.c b/dwl.c
+index ec1aa89..fc514ed 100644
+--- a/dwl.c
++++ b/dwl.c
+@@ -389,6 +389,7 @@ static Monitor *xytomon(double x, double y);
+ static void xytonode(double x, double y, struct wlr_surface **psurface,
+ 		Client **pc, LayerSurface **pl, double *nx, double *ny);
+ static void zoom(const Arg *arg);
++static void rotatetags(const Arg *arg);
+ 
+ /* variables */
+ static pid_t child_pid = -1;
+@@ -3472,6 +3473,34 @@ zoom(const Arg *arg)
+ 	arrange(selmon);
+ }
+ 
++static void
++rotatetags(const Arg *arg)
++{
++	Arg newarg;
++	int i = arg->i;
++	int nextseltags = 0, curseltags = selmon->tagset[selmon->seltags];
++	bool shift = false;
++
++	switch(abs(i)) {
++		default: break;
++		case SHIFT_R:
++			shift = true;
++			break;
++	};
++
++	if (i > 0)
++		nextseltags = (curseltags << 1) | (curseltags >> (TAGCOUNT - 1));
++	else
++		nextseltags = (curseltags >> 1) | (curseltags << (TAGCOUNT - 1));
++
++	newarg.i = nextseltags;
++
++	if (shift)
++		tag(&newarg);
++	else
++		view(&newarg);
++}
++
+ #ifdef XWAYLAND
+ void
+ activatex11(struct wl_listener *listener, void *data)
+-- 
+2.56.1
+

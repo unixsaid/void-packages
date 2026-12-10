@@ -26,6 +26,14 @@ static const unsigned int gappiv           = 5; /* vert inner gap between window
 static const unsigned int gappoh           = 5; /* horiz outer gap between windows and screen edge */
 static const unsigned int gappov           = 5; /* vert outer gap between windows and screen edge */
 
+/* rotatetags patch */
+enum {
+    VIEW_L = -1,
+    VIEW_R = 1,
+    SHIFT_L = -2,
+    SHIFT_R = 2,
+} RotateTags;
+
 /* Tagging (TAGCOUNT must be <= 31) */
 #define TAGCOUNT (9)
 
@@ -170,7 +178,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_d,           spawn,            {.v = menucmd} },
 	{ MODKEY,                    XKB_KEY_Return,      spawn,            {.v = termcmd} },
 	{ MODKEY,                    XKB_KEY_b,           spawn,            {.v = browsercmd} },
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_l,           spawn,            {.v = gtklockcmd} },
+	{ MODKEY,                    XKB_KEY_Escape,      spawn,            {.v = gtklockcmd} },
 
 	/* Tool */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,           spawn,            {.v = screenshotcmd} },
@@ -186,13 +194,15 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_j,           focusstack,       {.i = +1} },
 	{ MODKEY,                    XKB_KEY_k,           focusstack,       {.i = -1} },
 
+
+
 	/* Scroll through layout */
 	/* This is intended to copy maximize behavior (like in MangoWM)
 	 * It works since there's only two layout defined in layouts variable (tiling and monocle) */
 	{ MODKEY,                    XKB_KEY_M,           setlayout,        {0} },
 	/* Increase or decrease master count */
 	{ MODKEY,                    XKB_KEY_i,           incnmaster,       {.i = +1} },
-	{ MODKEY,                    XKB_KEY_d,           incnmaster,       {.i = -1} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_i,           incnmaster,       {.i = -1} },
 	/* Increase or decrease master area size */
 	{ MODKEY,                    XKB_KEY_h,           setmfact,         {.f = -0.05f} },
 	{ MODKEY,                    XKB_KEY_l,           setmfact,         {.f = +0.05f} },
@@ -203,6 +213,12 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_Tab,         view,             {0} },
 	/* Tag window with all tag */
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_parenright,  tag,              {.ui = ~0} },
+	/* Rotate through tags (from genericgaps patch)*/
+	{ MODKEY,                    XKB_KEY_a,           rotatetags,       {.i = VIEW_L} },
+	{ MODKEY,                    XKB_KEY_s,           rotatetags,       {.i = VIEW_R} },
+	/* Move window to another tag (from genericgaps patch) */
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_a,           rotatetags,       {.i = SHIFT_L} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,           rotatetags,       {.i = SHIFT_R} },
 
 	/* Focus to another monitor */
 	{ MODKEY,                    XKB_KEY_comma,       focusmon,         {.i = WLR_DIRECTION_LEFT} },
