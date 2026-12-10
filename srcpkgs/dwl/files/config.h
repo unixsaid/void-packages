@@ -181,7 +181,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_Escape,      spawn,            {.v = gtklockcmd} },
 
 	/* Tool */
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,           spawn,            {.v = screenshotcmd} },
+	{ MODKEY,                    XKB_KEY_Print,       spawn,            {.v = screenshotcmd} },
 
 	/* Kill window */
 	{ MODKEY,                    XKB_KEY_q,           killclient,       {0} },
