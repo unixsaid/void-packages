@@ -1,0 +1,23 @@
+# Template file for 'gram'
+pkgname=gram
+version=3.5.0
+revision=1
+hostmakedepends="pkg-config cmake gcc jq"
+build_style=cargo
+makedepends="gettext-devel elfutils-devel fontconfig-devel libxcb-devel libxkbcommon-devel libzstd-devel openssl-devel wayland-devel mold sqlite-devel"
+depends="vulkan-loader"
+make_build_args="--package cli --package gram"
+configure_args=""
+short_desc="Code editor for humanoid apes and grumpy toads"
+maintainer="unixsaid <itsunixsaid@pm.me>"
+license="GPL-3.0-or-later AND AGPL-3.0-or-later AND Apache-2.0"
+homepage="https://codeberg.org/GramEditor/gram"
+distfiles="https://codeberg.org/GramEditor/gram/archive/${version}.tar.gz"
+checksum=20fafb030a3646c5fd64727a3c0c801f5a7a9940e3943d661104970b246a26ec
+
+do_install() {
+	vinstall target/${XBPS_RUST_TARGET}/release/cli 755 /usr/bin gram
+	vinstall target/${XBPS_RUST_TARGET}/release/gram 755 /usr/libexec gram-editor
+
+	vlicense LICENSE
+}
