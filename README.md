@@ -1,6 +1,6 @@
-## Custom Void packages
-This repo contains custom templates I have written for personal use to build and install things
-not included in the Void main repositories. It also includes my configurations and patches for suckless-style software.
+## Personal Void packages
+This repo contains personal templates I have written for personal use to build and install things
+not included in the Void Linux packages repository. It also includes my configurations and patches for suckless-style software.
 
 ### Usage
 Copy the package you want to install into the ```srcpkgs``` directory of your local clone of the [void-packages](https://github.com/void-linux/void-packages) repo,
